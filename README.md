@@ -1,0 +1,58 @@
+# Robô de Monitoramento RICMS-MG (SEFAZ-MG)
+
+Coleta, baixa/exporta em `.pdf` e monitora diariamente alterações no **RICMS-MG** em `https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms/`, contemplando todas as versões disponíveis (2023, 2002, 1996 e 1991), com prioridade para os arquivos **`Texto COM os dispositivos revogados: Versão em PDF`**, onde constam as adições e atualizações consolidadas.
+
+Os arquivos `.pdf` são salvos em `output/`, organizados por versão e tipo (ex.: `RICMS_2023/COM_Revogados_PDF/`, `RICMS_2023/SEM_Revogados_PDF/`, `RICMS_2023/SEM_Revogados_HTML/`, `RICMS_2002/...`, `RICMS_1996/...`, `RICMS_1991/...`). Quando um documento sofre inclusão, alteração ou exclusão de texto, o novo `.pdf` atualizado é salvo na mesma pasta com a data da norma alteradora no nome (`<nome_base>_YYYY-MM-DD.pdf`).
+
+## Comandos Principais
+
+### 1. Carga Inicial Completa
+Baixa todas as versões/partes disponíveis do RICMS-MG e registra a linha de base no SQLite (`data/ricms_state.db`):
+```bash
+.venv/bin/python -m src.main --init
+```
+
+### 2. Verificação da Carga Inicial (`--verify`)
+Verifica se a carga inicial já ocorreu, se foi **100% exitosa** (conferindo banco e arquivos `.pdf` em disco) ou quais documentos falharam/estão pendentes e o **motivo**, gerando o relatório de progresso:
+```bash
+.venv/bin/python -m src.main --verify
+```
+
+### 3. Monitoramento Diário (`--monitor`)
+Executado automaticamente pelo agendamento diário (ou manualmente). Em cada execução:
+1. Verifica o status da carga inicial.
+2. Varre o índice principal e as páginas filhas/PDFs monitorados para informar **se há novas normas/atualizações a serem baixadas e quantas são**, ou informar claramente que **não há novas normas a serem baixadas**.
+3. Baixa as novas normas/atualizações detectadas e informa o **êxito na obtenção** (quantas foram baixadas e quantas falharam, com o motivo).
+4. Atualiza o **Relatório de Progresso**.
+
+```bash
+.venv/bin/python -m src.main --monitor
+```
+
+> Opções auxiliares para testes: `--limit N` (limita a N URLs), `--no-subindices` e `--test-email`.
+
+## Relatórios e Logs
+
+- **Relatório de Progresso**: `logs/relatorio_progresso.md` (atualizado em toda execução `--init`, `--verify` e `--monitor`, com status da carga inicial, resumo da execução atual, falhas com motivo e histórico recente).
+- **Relatório Diário de Alterações**: `output/alteracoes_YYYY-MM-DD.md` (gerado quando há novas normas ou atualizações baixadas).
+- **Log de Execução**: `logs/monitor.log`.
+
+## Execução com Docker (Recomendado para VPS)
+
+O projeto possui `Dockerfile`, `docker-compose.yml` e um agendador integrado (`src/scheduler.py`) que executa `--init` automaticamente caso o banco ainda não exista e roda `--monitor` diariamente às **07:00** (`TZ=America/Sao_Paulo`).
+
+```bash
+# Subir em segundo plano (build + start)
+docker compose up -d --build
+
+# Acompanhar logs em tempo real
+docker compose logs -f
+
+# Executar comandos pontuais manualmente dentro do container
+docker compose run --rm bot-ricms-mg python -m src.main --verify
+docker compose run --rm bot-ricms-mg python -m src.main --monitor
+docker compose run --rm bot-ricms-mg python -m src.main --init
+docker compose run --rm bot-ricms-mg python -m src.main --test-email
+```
+
+Os dados persistentes ficam mapeados nos volumes locais `./data`, `./logs` e `./output`.

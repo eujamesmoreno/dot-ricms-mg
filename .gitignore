@@ -1,0 +1,24 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Runtime data & logs
+data/
+logs/
+output/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.env
+
+# OS files
+.DS_Store

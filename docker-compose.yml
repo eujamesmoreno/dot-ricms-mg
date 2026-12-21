@@ -1,0 +1,25 @@
+services:
+  bot-ricms-mg:
+    build: .
+    container_name: bot-ricms-mg
+    restart: unless-stopped
+    shm_size: "1gb"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: America/Sao_Paulo
+      BOT_UF: "mg"
+      MONITOR_TIME: "07:00"
+      AUTO_INIT: "true"
+      RUN_ON_START: "true"
+      EXPAND_SUBINDICES: "true"
+      SEND_DAILY_EMAIL: "true"
+      RICMS_PROJECT_DIR: /app
+      RICMS_OUTPUT_DIR: /app/output
+      RICMS_DB_PATH: /app/data/ricms_state.db
+      RICMS_LOG_DIR: /app/logs
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./output:/app/output
