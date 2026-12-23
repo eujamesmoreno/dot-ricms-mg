@@ -19,6 +19,11 @@ services:
       RICMS_OUTPUT_DIR: /app/output
       RICMS_DB_PATH: /app/data/ricms_state.db
       RICMS_LOG_DIR: /app/logs
+      DOE_UF: mg
+      DOE_ENABLED: "false"
+      DOE_SEND_EMAIL: "false"
+      DOE_BACKFILL_START: "2021-12-22"
+      DOE_LOOKBACK_DAYS: "3"
     volumes:
       - ./data:/app/data
       - ./logs:/app/logs

@@ -56,3 +56,23 @@ docker compose run --rm bot-ricms-mg python -m src.main --test-email
 ```
 
 Os dados persistentes ficam mapeados nos volumes locais `./data`, `./logs` e `./output`.
+
+## Módulo DOE-MG (Jornal Minas Gerais)
+
+Monitora e captura a íntegra do **Diário do Executivo** do **Jornal Minas Gerais** (`https://www.jornalminasgerais.mg.gov.br/edicao-do-dia`), via API pública REST v1 (`Autenticacao/Autenticar` anônimo `usuarioPortal`, `Jornal/ListarEdicoesParaCalendario` com cache mensal e `Jornal/ObterEdicaoPorDataPublicacao`).
+
+> Compatibilidade histórica: edições de 2021–2023 chegam encapsuladas em envelope PKCS#7/CMS (`DER`) e ocasionalmente com aviso PHP antes do `%PDF-`; `unwrap_pdf_bytes()` extrai o PDF limpo automaticamente.
+
+- **Janela histórica:** `2021-12-22` até `2026-12-22` (5 anos).
+- **Alvos normativos:** **RICMS-MG (Decreto nº 48.589/2023 e Decreto nº 43.080/2002)** e **UFEMG (Unidade Fiscal do Estado de Minas Gerais)**.
+- **Saída:** `output/doe/YYYY/MM/DD/mg_YYYY-MM-DD_<tipo>_<edicao>_executivo.pdf`
+- **Estado:** tabelas `doe_*` no SQLite `data/ricms_state.db`.
+- **Isolamento:** desativado por padrão (`DOE_ENABLED=false`, `DOE_SEND_EMAIL=false`) até validação operacional; erros no ciclo DOE não interrompem o monitoramento RICMS.
+
+```bash
+python -m src.doe.main --doe-init
+python -m src.doe.main --date 2026-12-22
+python -m src.doe.main --doe-backfill --from-date 2021-12-22 --to-date 2026-12-22 --limit 5
+python -m src.doe.main --doe-classify
+python -m src.doe.main --doe-verify
+```

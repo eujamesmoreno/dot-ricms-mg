@@ -52,6 +52,19 @@ def _parse_limit() -> Optional[int]:
         return None
 
 
+def _run_doe_cycle(logger) -> None:
+    if not _parse_bool(os.getenv("DOE_ENABLED", "false"), False):
+        return
+    try:
+        from src.doe.main import run_monitor
+
+        logger.info("Iniciando ciclo DOE-MG (Jornal Minas Gerais)...")
+        code = run_monitor(uf=os.getenv("DOE_UF", config.BOT_UF))
+        logger.info(f"Ciclo DOE-MG finalizado com código {code}.")
+    except Exception as exc:
+        logger.exception(f"Erro isolado no ciclo DOE-MG (RICMS preservado): {exc}")
+
+
 def main() -> None:
     signal.signal(signal.SIGTERM, _handle_signal)
     signal.signal(signal.SIGINT, _handle_signal)
@@ -109,6 +122,8 @@ def main() -> None:
             )
         except Exception as exc:
             logger.exception(f"Erro inesperado na execução agendada: {exc}")
+
+        _run_doe_cycle(logger)
 
     logger.info("Scheduler encerrado com segurança.")
     sys.exit(0)

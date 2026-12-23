@@ -20,3 +20,12 @@ AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
 EMAIL_FROM = os.getenv("EMAIL_FROM", "")
 REPORT_EMAIL_TO = os.getenv("REPORT_EMAIL_TO", "")
 BOT_UF = os.getenv("BOT_UF", "mg")
+
+# Módulo DOE-MG / Jornal Minas Gerais (contrato v2)
+DOE_UF = os.getenv("DOE_UF", "mg")
+DOE_ENABLED = os.getenv("DOE_ENABLED", "false").strip().lower() in {"1", "true", "yes", "sim", "on"}
+DOE_SEND_EMAIL = os.getenv("DOE_SEND_EMAIL", "false").strip().lower() in {"1", "true", "yes", "sim", "on"}
+DOE_OUTPUT_DIR = Path(os.getenv("DOE_OUTPUT_DIR", str(OUTPUT_DIR / "doe")))
+DOE_DB_PATH = Path(os.getenv("DOE_DB_PATH", str(DB_PATH)))
+DOE_BACKFILL_START = os.getenv("DOE_BACKFILL_START", "2021-12-22")
+DOE_LOOKBACK_DAYS = int(os.getenv("DOE_LOOKBACK_DAYS", "3"))
