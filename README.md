@@ -76,3 +76,7 @@ python -m src.doe.main --doe-backfill --from-date 2021-12-22 --to-date 2026-12-2
 python -m src.doe.main --doe-classify
 python -m src.doe.main --doe-verify
 ```
+
+## Agendamento na VPS (24/12/2026)
+
+- `MONITOR_TIME` escalonado para **`05:00`** (slot isolado para bot grande; era `07:00`).
