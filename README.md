@@ -80,3 +80,4 @@ python -m src.doe.main --doe-verify
 ## Agendamento na VPS (24/12/2026)
 
 - `MONITOR_TIME` escalonado para **`05:00`** (slot isolado para bot grande; era `07:00`).
+- **Pendências P1 extraídas do DOE local (24/12/2026):** LEI:13 (`2026-12-15`) e PORTARIA:525 (`2026-12-16`) — recortados em `output/ricms/raw/doe_p1_*.pdf`, estruturados no pipeline (`NATIVE`, `0` OCR) e **defasagens P1 zeradas (`0`)**.
